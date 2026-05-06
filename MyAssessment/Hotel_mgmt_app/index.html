@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Swan Hotels — Guest Registration</title>
+  <style>
+    :root { --gold:#c9a84c; --bg:#f7f4ef; --border:#e0d9ce; --text:#2c2c2c; --muted:#888; --red:#d94f4f; --green:#3aaa6b; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:sans-serif; }
+
+    header { background:#fff; border-bottom:2px solid var(--gold); padding:.8rem 1.5rem; display:flex; align-items:center; gap:.7rem; }
+    .logo { width:40px; height:40px; background:var(--gold); border-radius:50%; display:grid; place-items:center; font-size:1.2rem; }
+    .brand-name { font-size:1.2rem; font-weight:700; color:var(--gold); }
+    .brand-sub  { font-size:.7rem; color:var(--muted); text-transform:uppercase; letter-spacing:.1em; }
+
+    #toast { position:fixed; top:1rem; right:1rem; padding:.7rem 1.2rem; border-radius:8px; color:#fff; font-weight:600; display:none; z-index:99; }
+    #toast.show { display:block; } #toast.success { background:var(--green); } #toast.error { background:var(--red); }
+
+    main { max-width:760px; margin:2rem auto; padding:0 1rem 3rem; }
+    .card { background:#fff; border:1px solid var(--border); border-radius:12px; overflow:hidden; box-shadow:0 6px 24px rgba(0,0,0,.07); }
+    .card-top { background:var(--gold); padding:1.2rem 1.8rem; }
+    .card-top h1 { font-size:1.4rem; color:#fff; }
+    .card-top p  { font-size:.82rem; color:rgba(255,255,255,.85); margin-top:.2rem; }
+    .card-body   { padding:1.8rem; }
+
+    .sec { font-weight:700; font-size:.9rem; color:var(--gold); border-bottom:1px solid var(--border); padding-bottom:.4rem; margin:1.5rem 0 1rem; }
+    .sec:first-child { margin-top:0; }
+
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+    .full { grid-column:1/-1; }
+    @media(max-width:540px){ .grid { grid-template-columns:1fr; } }
+
+    .field { display:flex; flex-direction:column; gap:.3rem; }
+    label  { font-size:.75rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+    label .req { color:var(--gold); }
+    input, textarea { background:#fafaf8; border:1.5px solid var(--border); border-radius:7px; color:var(--text); font-family:inherit; font-size:.9rem; padding:.55rem .8rem; }
+    input:focus, textarea:focus { outline:none; border-color:var(--gold); background:#fff; }
+    textarea { resize:vertical; min-height:75px; }
+    input.err, textarea.err { border-color:var(--red); } input.ok, textarea.ok { border-color:var(--green); }
+    .err-msg { font-size:.7rem; color:var(--red); min-height:1em; }
+
+    .actions { display:flex; gap:.8rem; margin-top:1.5rem; flex-wrap:wrap; }
+    .btn-primary   { background:var(--gold); color:#fff; font-weight:700; border:none; border-radius:7px; padding:.65rem 1.8rem; cursor:pointer; font-size:.9rem; }
+    .btn-secondary { background:transparent; color:var(--muted); border:1.5px solid var(--border); border-radius:7px; padding:.65rem 1.2rem; cursor:pointer; font-size:.9rem; }
+    .btn-primary:hover { opacity:.88; } .btn-secondary:hover { border-color:var(--muted); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🦢</div>
+  <div>
+    <div class="brand-name">Swan Hotels</div>
+    <div class="brand-sub">Swan Solution Pvt. Ltd.</div>
+  </div>
+</header>
+
+<div id="toast"></div>
+
+<main>
+  <div class="card">
+    <div class="card-top">
+      <h1>Guest Registration</h1>
+      <p>Fill in the details below to complete your registration.</p>
+    </div>
+    <div class="card-body">
+
+      <div class="sec">Personal Information</div>
+      <div class="grid">
+        <div class="field"><label>Full Name <span class="req">*</span></label><input id="fullName" placeholder="John Doe"/><div class="err-msg" id="err-fullName"></div></div>
+        <div class="field"><label>Phone Number <span class="req">*</span></label><input id="phone" placeholder="10-digit number"/><div class="err-msg" id="err-phone"></div></div>
+        <div class="field"><label>Email Address <span class="req">*</span></label><input type="email" id="email" placeholder="john@example.com"/><div class="err-msg" id="err-email"></div></div>
+        <div class="field"><label>Aadhar Number <span class="req">*</span></label><input id="aadhar" placeholder="12-digit Aadhar"/><div class="err-msg" id="err-aadhar"></div></div>
+        <div class="field full"><label>Address <span class="req">*</span></label><textarea id="address" placeholder="Full residential address"></textarea><div class="err-msg" id="err-address"></div></div>
+      </div>
+
+      <div class="sec">Stay Details</div>
+      <div class="grid">
+        <div class="field"><label>Check-In Date <span class="req">*</span></label><input type="date" id="checkIn"/><div class="err-msg" id="err-checkIn"></div></div>
+        <div class="field"><label>Check-Out Date <span class="req">*</span></label><input type="date" id="checkOut"/><div class="err-msg" id="err-checkOut"></div></div>
+        <div class="field"><label>No. of Adults <span class="req">*</span></label><input type="number" id="adults" min="1" placeholder="e.g. 2"/><div class="err-msg" id="err-adults"></div></div>
+        <div class="field full"><label>Purpose of Visit <span class="req">*</span></label><textarea id="purpose" placeholder="Business, leisure, event..."></textarea><div class="err-msg" id="err-purpose"></div></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn-primary" id="btn-submit">Register Guest</button>
+        <button class="btn-secondary" id="btn-clear">Clear Form</button>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<script>
+  const today = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
+  const get = id => document.getElementById(id);
+
+  const rules = {
+    fullName : { test: v => v.trim().length >= 3,                         msg: 'Name must be at least 3 characters.'     },
+    phone    : { test: v => /^\d{10}$/.test(v.trim()),                    msg: 'Phone must be exactly 10 digits.'        },
+    email    : { test: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()), msg: 'Enter a valid email address.'            },
+    aadhar   : { test: v => /^\d{12}$/.test(v.trim()),                    msg: 'Aadhar must be exactly 12 digits.'       },
+    address  : { test: v => v.trim().length > 0,                          msg: 'Address cannot be empty.'                },
+    checkIn  : { test: v => v && new Date(v) >= today(),                  msg: 'Check-in must be today or later.'        },
+    checkOut : { test: v => v && new Date(v) > new Date(get('checkIn').value), msg: 'Check-out must be after check-in.' },
+    adults   : { test: v => +v >= 1,                                      msg: 'Enter at least 1 adult.'                 },
+    purpose  : { test: v => v.trim().length >= 10,                        msg: 'Purpose must be at least 10 characters.' },
+  };
+
+  function validate(id) {
+    const el = get(id), ok = rules[id].test(el.value);
+    el.classList.toggle('err', !ok); el.classList.toggle('ok', ok);
+    get('err-' + id).textContent = ok ? '' : rules[id].msg;
+    return ok;
+  }
+
+  function showToast(type, text) {
+    const t = get('toast'); t.textContent = text; t.className = 'show ' + type;
+    setTimeout(() => t.className = '', 3500);
+  }
+
+  function clearForm() {
+    document.querySelectorAll('input,textarea').forEach(el => { el.value = ''; el.classList.remove('err','ok'); });
+    document.querySelectorAll('.err-msg').forEach(el => el.textContent = '');
+  }
+
+  Object.keys(rules).forEach(id => { const el = get(id); if (el) el.addEventListener('blur', () => validate(id)); });
+
+  get('btn-submit').addEventListener('click', () => {
+    if (!Object.keys(rules).map(validate).every(Boolean)) return showToast('error', '⚠ Please fix the errors.');
+    const fields = ['fullName','phone','email','aadhar','address','checkIn','checkOut','adults','purpose'];
+    const data = Object.fromEntries(fields.map(id => [id, get(id).value.trim()]));
+    data.id = Date.now(); data.submittedAt = new Date().toLocaleString();
+    const list = JSON.parse(localStorage.getItem('hotel_submissions') || '[]');
+    localStorage.setItem('hotel_submissions', JSON.stringify([...list, data]));
+    showToast('success', '✓ Guest registered successfully!'); clearForm();
+  });
+
+  get('btn-clear').addEventListener('click', clearForm);
+</script>
+</body>
+</html>

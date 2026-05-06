@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Swan Hotels — View Submissions</title>
+  <style>
+    :root { --gold:#c9a84c; --bg:#f7f4ef; --border:#e0d9ce; --text:#2c2c2c; --muted:#888; --red:#d94f4f; --green:#3aaa6b; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:sans-serif; }
+
+    
+    header { background:#fff; border-bottom:2px solid var(--gold); padding:.8rem 1.5rem; display:flex; align-items:center; justify-content:space-between; }
+    .header-left { display:flex; align-items:center; gap:.7rem; }
+    .logo { width:40px; height:40px; background:var(--gold); border-radius:50%; display:grid; place-items:center; font-size:1.2rem; }
+    .brand-name { font-size:1.2rem; font-weight:700; color:var(--gold); }
+    .brand-sub  { font-size:.7rem; color:var(--muted); text-transform:uppercase; letter-spacing:.1em; }
+    .btn-back { background:transparent; border:1.5px solid var(--gold); color:var(--gold); border-radius:7px; padding:.4rem 1rem; font-size:.85rem; font-weight:600; cursor:pointer; text-decoration:none; }
+    .btn-back:hover { background:var(--gold); color:#fff; }
+
+    
+    #toast { position:fixed; top:1rem; right:1rem; padding:.7rem 1.2rem; border-radius:8px; color:#fff; font-weight:600; display:none; z-index:99; }
+    #toast.show { display:block; } #toast.success { background:var(--green); } #toast.error { background:var(--red); }
+
+    main { max-width:1000px; margin:2rem auto; padding:0 1rem 3rem; }
+
+    /* Top bar */
+    .top-bar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem; margin-bottom:1.2rem; }
+    .top-bar h2 { font-size:1.2rem; font-weight:700; color:var(--text); }
+    .count { background:var(--gold); color:#fff; font-size:.75rem; font-weight:700; padding:.2rem .65rem; border-radius:20px; margin-left:.5rem; }
+    .search-box { background:#fff; border:1.5px solid var(--border); border-radius:7px; padding:.5rem .9rem; font-size:.88rem; font-family:inherit; color:var(--text); width:240px; }
+    .search-box:focus { outline:none; border-color:var(--gold); }
+
+    /* Card — same as index.html */
+    .card { background:#fff; border:1px solid var(--border); border-radius:12px; overflow:hidden; box-shadow:0 6px 24px rgba(0,0,0,.07); }
+    .card-top { background:var(--gold); padding:1.2rem 1.8rem; }
+    .card-top h1 { font-size:1.4rem; color:#fff; }
+    .card-top p  { font-size:.82rem; color:rgba(255,255,255,.85); margin-top:.2rem; }
+
+    /* Table */
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; min-width:700px; }
+    thead th { background:#fafaf8; border-bottom:2px solid var(--border); padding:.75rem 1rem; text-align:left; font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.07em; color:var(--muted); white-space:nowrap; }
+    tbody tr { border-bottom:1px solid var(--border); transition:background .15s; }
+    tbody tr:last-child { border-bottom:none; }
+    tbody tr:hover { background:#fdf9f3; }
+    td { padding:.75rem 1rem; font-size:.87rem; vertical-align:middle; }
+
+    .badge-stay { background:#e8f7ef; color:var(--green); border:1px solid #b8e8cc; border-radius:5px; padding:.15rem .55rem; font-size:.75rem; white-space:nowrap; font-weight:600; }
+    .aadhar-masked { color:var(--muted); font-size:.82rem; }
+    .purpose-cell { max-width:160px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .submitted-at { font-size:.75rem; color:var(--muted); }
+
+    /* Delete button */
+    .btn-del { background:transparent; border:1.5px solid #f5c0c0; color:var(--red); border-radius:6px; padding:.25rem .7rem; font-size:.75rem; cursor:pointer; font-weight:600; transition:background .2s, color .2s; }
+    .btn-del:hover { background:var(--red); color:#fff; border-color:var(--red); }
+
+    /* Empty state */
+    .empty { text-align:center; padding:3.5rem 2rem; color:var(--muted); }
+    .empty .emoji { font-size:2.5rem; margin-bottom:.8rem; }
+    .empty p { font-size:.95rem; }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<header>
+  <div class="header-left">
+    <div class="logo">🦢</div>
+    <div>
+      <div class="brand-name">Swan Hotels</div>
+      <div class="brand-sub">Swan Solution Pvt. Ltd.</div>
+    </div>
+  </div>
+  <a href="index.html" class="btn-back">← New Registration</a>
+</header>
+
+<div id="toast"></div>
+
+<main>
+
+  <!-- Top bar -->
+  <div class="top-bar">
+    <h2>All Registrations <span class="count" id="record-count">0</span></h2>
+    <input type="text" class="search-box" id="search-input" placeholder="🔍 Search by name or date…" />
+  </div>
+
+  <!-- Card -->
+  <div class="card">
+    <div class="card-top">
+      <h1>Guest Submissions</h1>
+      <p>All registered guest records are listed below.</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Full Name</th>
+            <th>Mobile No.</th>
+            <th>Email Id</th>
+            <th>Aadhar Id</th>
+            <th>Check-In</th>
+            <th>Check-Out</th>
+            <th>No. of Adults</th>
+            <th>Purpose</th>
+            <th>Submitted At</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+
+    <!-- Empty state -->
+    <div id="empty-state" class="empty-state hidden">
+      <div class="emoji">🦢</div>
+      <p>No records found. Try a different search or register a new guest.</p>
+    </div>
+
+  </div>
+</main>
+
+<script>
+  const STORAGE_KEY = 'hotel_submissions';
+
+  const Storage = {
+    getItem : key        => JSON.parse(localStorage.getItem(key)) || [],
+    setItem : (key, val) => localStorage.setItem(key, JSON.stringify(val)),
+  };
+
+  class SubmissionViewer {
+    #records = [];
+
+    constructor() {
+      this.#records = Storage.getItem(STORAGE_KEY);
+      this.#bindEvents();
+      this.#render(this.#records);
+    }
+
+    #bindEvents() {
+      //search
+      document.getElementById('search-input')
+        .addEventListener('input', () => this.#render(this.#filter()));
+
+      // Delete
+      document.getElementById('table-body')
+        .addEventListener('click', e => {
+          if (e.target.classList.contains('btn-del'))
+            this.#delete(Number(e.target.dataset.id));
+        });
+    }
+
+    #filter() {
+      const q = document.getElementById('search-input').value.trim().toLowerCase();
+      if (!q) return this.#records;
+      return this.#records.filter(r =>
+        r.fullName.toLowerCase().includes(q) || r.checkIn.includes(q)
+      );
+    }
+
+    #render(list) {
+      const tbody  = document.getElementById('table-body');
+      const empty  = document.getElementById('empty-state');
+      const count  = document.getElementById('record-count');
+
+      count.textContent = list.length;
+
+      if (!list.length) {
+        tbody.innerHTML = '';
+        empty.style.display = 'block';
+        return;
+      }
+
+      empty.style.display = 'none';
+      tbody.innerHTML = list.map((r, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td><strong>${r.fullName}</strong></td>
+          <td>${r.phone}</td>
+          <td>${r.email}</td>
+          <td class="aadhar-masked">••••••••${String(r.aadhar).slice(-4)}</td>
+          <td>${r.checkIn}</td>
+          <td><span class="badge-stay">${r.checkOut}</span></td>
+          <td>${r.adults}</td>
+          <td class="purpose-cell" title="${r.purpose}">${r.purpose}</td>
+          <td class="submitted-at">${r.submittedAt}</td>
+          <td><button class="btn-del" data-id="${r.id}">Delete</button></td>
+        </tr>
+      `).join('');
+    }
+
+    #delete(id) {
+      this.#records = this.#records.filter(r => r.id !== id);
+      Storage.setItem(STORAGE_KEY, this.#records);
+      this.#render(this.#filter());
+      this.#toast('success', '🗑 Record deleted successfully.');
+    }
+
+    #toast(type, text) {
+      const t = document.getElementById('toast');
+      t.textContent = text; t.className = 'show ' + type;
+      setTimeout(() => t.className = '', 3500);
+    }
+  }
+
+  new SubmissionViewer();
+</script>
+
+</body>
+</html>
